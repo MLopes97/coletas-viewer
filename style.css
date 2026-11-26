@@ -50,8 +50,22 @@ font-weight:bold;
 color:#003366;
 }
 
+.carrier-distribution{
+display:flex;
+flex-wrap:wrap;
+gap:4px 10px;
+margin-top:8px;
+}
+
+.carrier-distribution .carrier-share{
+font-size:12px;
+font-weight:600;
+color:#555;
+}
+
 .toolbar{
 display:flex;
+flex-wrap:wrap;
 gap:10px;
 margin-bottom:15px;
 }
@@ -67,6 +81,42 @@ background:#003366;
 color:white;
 border:none;
 cursor:pointer;
+}
+
+.city-filter{
+position:relative;
+}
+
+.city-filter summary{
+padding:10px;
+background:white;
+border:1px solid #767676;
+cursor:pointer;
+list-style-position:inside;
+white-space:nowrap;
+}
+
+.city-filter-options{
+position:absolute;
+top:100%;
+left:0;
+z-index:2;
+min-width:100%;
+padding:8px 12px;
+background:white;
+border:1px solid #bbb;
+box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+
+.city-filter-options label{
+display:block;
+padding:4px 0;
+white-space:nowrap;
+}
+
+.toolbar .city-filter-options input[type="checkbox"]{
+width:auto;
+padding:0;
 }
 
 #columnSelector{

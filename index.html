@@ -48,6 +48,7 @@
 <div class="card">
     <h3>Transportadoras</h3>
     <span id="totalCarriers">0</span>
+    <div id="carrierDistribution" class="carrier-distribution" aria-live="polite"></div>
 </div>
 
 </section>
@@ -71,9 +72,31 @@ placeholder="Pesquisar Shipment">
 <option value="">Todas Origens</option>
 </select>
 
+<details id="sourceCityFilter" class="city-filter">
+<summary>Cidade de Origem</summary>
+<div class="city-filter-options">
+    <label><input type="checkbox" value="CONTAGEM"> CONTAGEM</label>
+    <label><input type="checkbox" value="CURITIBA"> CURITIBA</label>
+    <label><input type="checkbox" value="PIRACICABA"> PIRACICABA</label>
+    <label><input type="checkbox" value="SOROCABA"> SOROCABA</label>
+    <label><input type="checkbox" value="CORDOBA"> CORDOBA</label>
+</div>
+</details>
+
 <select id="destinationFilter">
 <option value="">Todos Destinos</option>
 </select>
+
+<details id="destinationCityFilter" class="city-filter">
+<summary>Cidade de Destino</summary>
+<div class="city-filter-options">
+    <label><input type="checkbox" value="CONTAGEM"> CONTAGEM</label>
+    <label><input type="checkbox" value="CURITIBA"> CURITIBA</label>
+    <label><input type="checkbox" value="PIRACICABA"> PIRACICABA</label>
+    <label><input type="checkbox" value="SOROCABA"> SOROCABA</label>
+    <label><input type="checkbox" value="CORDOBA"> CORDOBA</label>
+</div>
+</details>
 
 <input
 type="date"
@@ -82,6 +105,10 @@ id="dateStart">
 <input
 type="date"
 id="dateEnd">
+
+<button id="clearFilters" type="button">
+Limpar Filtros
+</button>
 
 <button id="configColumns">
 Selecionar Colunas

@@ -42,6 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("configColumns")
         .addEventListener("click", toggleColumns);
 
+    document.getElementById("clearFilters")
+        .addEventListener("click", clearFilters);
+
     [
         "searchInput",
         "statusFilter",
@@ -71,13 +74,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    // Se a aba foi recarregada pelo Chrome (economia de memória) ou o
-    // usuário voltou depois de um tempo, tenta restaurar os dados do
-    // último Excel carregado nesta mesma aba, sem precisar escolher o
-    // arquivo de novo.
-    restoreFromSession();
+    document
+        .querySelectorAll(".city-filter input[type='checkbox']")
+        .forEach(checkbox => {
+            checkbox.addEventListener("change", renderTable);
+        });
 
 });
+
+function clearFilters() {
+
+    [
+        "searchInput",
+        "statusFilter",
+        "providerFilter",
+        "sourceFilter",
+        "destinationFilter",
+        "dateStart",
+        "dateEnd"
+    ].forEach(id => {
+
+        document.getElementById(id).value = "";
+
+    });
+
+    document
+        .querySelectorAll(".city-filter input[type='checkbox']")
+        .forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+    renderTable();
+
+}
 
 function loadExcel(event) {
 
@@ -105,7 +134,7 @@ function loadExcel(event) {
 
             excelData =
                 XLSX.utils.sheet_to_json(sheet);
-
+                
             if(
                 !validateFileStructure()
             ){
@@ -138,8 +167,6 @@ function loadExcel(event) {
             initializeColumns();
 
             renderTable();
-
-            saveToSession(file.name);
 
         }
         catch (error) {
@@ -453,6 +480,8 @@ function loadCards() {
     ).textContent =
         carriers.size;
 
+    updateCarrierDistribution(excelData);
+
 }
 
 function formatExcelDateTime(serial){
@@ -580,95 +609,63 @@ function updateCards(data) {
     ).textContent =
         carriers.size;
 
-}
-
-// Guarda o Excel já carregado nesta aba (sessionStorage dura enquanto a
-// aba estiver aberta e sobrevive a um reload automático do Chrome, mas
-// some sozinho quando a aba é fechada — não fica dado da empresa salvo
-// indefinidamente no navegador).
-function saveToSession(fileName) {
-
-    try {
-
-        sessionStorage.setItem(
-            "excelData",
-            JSON.stringify(excelData)
-        );
-
-        sessionStorage.setItem(
-            "excelFileName",
-            fileName || ""
-        );
-
-    } catch (error) {
-
-        console.warn(
-            "Não foi possível salvar os dados na sessão.",
-            error
-        );
-
-    }
+    updateCarrierDistribution(data);
 
 }
 
-// Roda ao abrir/recarregar a página. Se houver dados salvos desta mesma
-// aba, restaura a tabela automaticamente sem pedir pra escolher o
-// arquivo de novo.
-function restoreFromSession() {
+function updateCarrierDistribution(data) {
 
-    try {
+    const distribution =
+        document.getElementById("carrierDistribution");
 
-        const saved =
-            sessionStorage.getItem("excelData");
+    const carrierCounts = new Map();
 
-        if (!saved) return;
+    data.forEach(row => {
 
-        const parsed =
-            JSON.parse(saved);
+        const carrier =
+            String(row["Carrier Name"] || "Sem transportadora").trim()
+            || "Sem transportadora";
 
-        if (
-            !Array.isArray(parsed) ||
-            parsed.length === 0
-        ) {
-            return;
-        }
+        carrierCounts.set(
+            carrier,
+            (carrierCounts.get(carrier) || 0) + 1
+        );
 
-        excelData = parsed;
+    });
 
-        const fileName =
-            sessionStorage.getItem(
-                "excelFileName"
+    const sortedCarriers =
+        [...carrierCounts.entries()]
+            .sort((a, b) =>
+                b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")
             );
 
-        if (fileName) {
+    distribution.innerHTML = "";
 
-            const hint =
-                document.createElement("span");
+    sortedCarriers.forEach(([carrier, count]) => {
 
-            hint.textContent =
-                ` ${fileName} (restaurado automaticamente)`;
+        const share =
+            document.createElement("span");
 
-            document
-                .getElementById("fileInput")
-                .insertAdjacentElement(
-                    "afterend",
-                    hint
-                );
+        share.className = "carrier-share";
+        share.textContent =
+            `${carrier} ${Math.round(count / data.length * 100)}%`;
 
-        }
+        distribution.appendChild(share);
 
-        initializeColumns();
+    });
 
-        renderTable();
+}
 
-    } catch (error) {
+function getSelectedCities(filterId) {
 
-        console.warn(
-            "Não foi possível restaurar os dados da sessão.",
-            error
+    return Array.from(
+        document.querySelectorAll(
+            `#${filterId} input[type='checkbox']:checked`
+        )
+    )
+        .map(checkbox =>
+            checkbox.value.toUpperCase()
         );
-
-    }
 
 }
 
@@ -708,10 +705,16 @@ function renderTable() {
             "sourceFilter"
         )?.value || "";
 
+    const sourceCities =
+        getSelectedCities("sourceCityFilter");
+
     const destination =
         document.getElementById(
             "destinationFilter"
         )?.value || "";
+
+    const destinationCities =
+        getSelectedCities("destinationCityFilter");
 
     let filteredData =
         excelData.filter(row => {
@@ -738,9 +741,25 @@ function renderTable() {
                 !source ||
                 row["Source Location Name"] === source;
 
+            const matchSourceCity =
+                sourceCities.length === 0 ||
+                sourceCities.includes(
+                    String(row["Source City"] || "")
+                        .trim()
+                        .toUpperCase()
+                );
+
             const matchDestination =
                 !destination ||
                 row["Destination Location Name"] === destination;
+
+            const matchDestinationCity =
+                destinationCities.length === 0 ||
+                destinationCities.includes(
+                    String(row["Destination City"] || "")
+                        .trim()
+                        .toUpperCase()
+                );
 
             let matchDate = true;
 
@@ -791,7 +810,11 @@ function renderTable() {
                 &&
                 matchSource
                 &&
+                matchSourceCity
+                &&
                 matchDestination
+                &&
+                matchDestinationCity
                 &&
                 matchDate
             );
@@ -843,44 +866,44 @@ function renderTable() {
 
     thead.innerHTML = header;
 
-    // Monta todas as linhas UMA única vez (antes havia um forEach duplicado
-    // que reconstruía a tabela inteira a cada linha, O(n²) desnecessário).
-    let rowsHtml = "";
 
+
+   let rowsHtml = "";
+ 
     filteredData.forEach(row => {
-
+ 
         let html = "<tr>";
-
+ 
         selectedColumns.forEach(column => {
-
+ 
             let value =
                 row[column];
-
+ 
             if (
                 column.includes("Time")
             ) {
-
+ 
                 value =
                     formatExcelDateTime(
                         value
                     );
-
+ 
             }
-
+ 
             html += `
                 <td>
                     ${value ?? ""}
                 </td>
             `;
-
+ 
         });
-
+ 
         html += "</tr>";
-
+ 
         rowsHtml += html;
-
+ 
     });
-
+ 
     tbody.innerHTML = rowsHtml;
-
+ 
 }

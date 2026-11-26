@@ -7,8 +7,8 @@ Painel web para visualização rápida do plano diário de coletas, a partir do 
 ## O que o painel faz
 
 - Carrega o Excel exportado do OTM (`.xlsx` / `.xls`) direto no navegador
-- Mostra KPIs: total de coletas, valor total de frete, nº de transportadoras
-- Tabela filtrável por: Shipment ID (busca), status operacional, transportadora, origem, destino e intervalo de datas
+- Mostra KPIs: total de coletas, valor total de frete, nº de transportadoras e percentual de coletas por transportadora
+- Tabela filtrável por: Shipment ID (busca), status operacional, transportadora, origem, cidades de origem e destino (com seleção múltipla entre CONTAGEM, CURITIBA, PIRACICABA, SOROCABA e CORDOBA) e intervalo de datas; use **Limpar Filtros** para remover todos os filtros ativos
 - Seletor de colunas visíveis, com preferência salva no navegador (`localStorage`)
 - Conversão automática de datas/horas do formato serial do Excel
 
